@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CDP Fixture — index.html — 2026-12-04 ARG — F33: Libres Copa Fin de Año F3 + Senior Fecha 4 Torneo Verano -->
+<!-- CDP Fixture — index.html — 2026-12-04 ARG — F33: Senior Semifinales Copa Oro/Plata/Bronce; tablas de grupos cortadas en F31 -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3937,7 +3937,7 @@
                   <option value="30">F30 · Libres F15 + Senior Fecha 2 Torneo Verano</option>
                   <option value="31">F31 · Libres Copa Fin de Año F1 + Senior Fecha 3 Torneo Verano</option>
                   <option value="32">F32 · Libres Copa Fin de Año F2</option>
-                  <option value="33">F33 · Libres Copa Fin de Año F3 + Senior Fecha 4 Torneo Verano</option>
+                  <option value="33">F33 · Libres Copa Fin de Año F3 + Senior Semifinales Copa Oro, Plata y Bronce</option>
                 </select>
               </div>
               <div class="form-group" style="flex:1">
@@ -4848,7 +4848,7 @@ const FECHA_LABELS = {
   30: { libres: 'Fase Final · Fecha 15', senior: 'Fecha 2 Torneo Verano' },
   31: { libres: 'Copa Fin de Año · Fecha 1', senior: 'Fecha 3 Torneo Verano' },
   32: { libres: 'Copa Fin de Año · Fecha 2', senior: null },
-  33: { libres: 'Copa Fin de Año · Fecha 3', senior: 'Fecha 4 Torneo Verano' }
+  33: { libres: 'Copa Fin de Año · Fecha 3', senior: 'Semifinales Copa Oro, Plata y Bronce' }
 };
 
 // Número de fecha Libres de la Fase Final ("Fase Final · Fecha 10" → 10)
@@ -5056,6 +5056,8 @@ var FECHA_FIN_CLAUSURA_SENIOR = 24;
 // Torneo Verano Senior por grupos (desde F29). Tablas, goleadores y amarillas Senior cuentan desde acá;
 // lo anterior (Clausura) queda colapsado como histórico.
 var FECHA_INICIO_GRUPOS_SENIOR = 29;
+// Fase de grupos termina en F31: desde F32 son semifinales/finales de Copa Oro, Plata y Bronce y no suman a las tablas
+var FECHA_FIN_GRUPOS_SENIOR = 31;
 var GRUPOS_SENIOR = [
   { nombre: 'Grupo A', equipos: ['Contadores A (S)', 'Docentes T (S)', 'Docentes X (S)', 'Docentes B (S)'] },
   { nombre: 'Grupo B', equipos: ['Contadores Z (S)', 'Docentes F (S)', 'Licenciados (S)', 'Docentes A (S)'] },
@@ -6553,7 +6555,7 @@ function renderGruposSenior(view, clausuraHtml) {
   var opts = { sinColores: true, sinDelta: true };
   var html = '';
   GRUPOS_SENIOR.forEach(function(g) {
-    var stats = calcularTablaGrupo(g.equipos, FECHA_INICIO_GRUPOS_SENIOR, null);
+    var stats = calcularTablaGrupo(g.equipos, FECHA_INICIO_GRUPOS_SENIOR, FECHA_FIN_GRUPOS_SENIOR);
     var data = stats.map(function(s, i) {
       return {
         'Pos': i + 1, 'Equipo': s.equipo, 'PJ': s.pj, 'Puntos': s.pts,
