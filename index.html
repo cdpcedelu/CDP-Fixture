@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CDP Fixture — index.html — 2026-12-14 ARG — F34: Libres Semifinales Copa Oro y Plata; tablas de zonas Libres cortadas en F33 -->
+<!-- CDP Fixture — index.html — 2026-12-15 ARG — F35: Finales Copa Oro/Plata (Libres) y Oro/Plata/Bronce (Senior) -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3939,6 +3939,7 @@
                   <option value="32">F32 · Libres Copa Fin de Año F2</option>
                   <option value="33">F33 · Libres Copa Fin de Año F3 + Senior Semifinales Copa Oro, Plata y Bronce</option>
                   <option value="34">F34 · Libres Semifinales Copa Oro y Plata</option>
+                  <option value="35">F35 · Libres Finales Copa Oro y Plata + Senior Finales Copa Oro, Plata y Bronce</option>
                 </select>
               </div>
               <div class="form-group" style="flex:1">
@@ -4852,7 +4853,8 @@ const FECHA_LABELS = {
   31: { libres: 'Copa Fin de Año · Fecha 1', senior: 'Fecha 3 Torneo Verano' },
   32: { libres: 'Copa Fin de Año · Fecha 2', senior: null },
   33: { libres: 'Copa Fin de Año · Fecha 3', senior: 'Semifinales Copa Oro, Plata y Bronce' },
-  34: { libres: 'Semifinales Copa Oro y Plata', senior: null }
+  34: { libres: 'Semifinales Copa Oro y Plata', senior: null },
+  35: { libres: 'Finales Copa Oro y Plata', senior: 'Finales Copa Oro, Plata y Bronce' }
 };
 
 // Número de fecha Libres de la Fase Final ("Fase Final · Fecha 10" → 10)
@@ -4904,20 +4906,41 @@ function esPartidoSenior(p) {
   return p.isSenior === true || /\((S|Senior)\)/i.test(String(p.partido || ''));
 }
 
-// Finales Senior (F27): equipo clasificado → final que juega.
-const FECHA_FINALES_SENIOR = 27;
-const FINALES_SENIOR = [
-  { equipo: 'Contadores A', titulo: '🥇 Final Oro',    cls: 'oro' },
-  { equipo: 'Docentes T',   titulo: '🥈 Final Plata',  cls: 'plata' },
-  { equipo: 'Docentes X',   titulo: '🥉 Final Bronce', cls: 'bronce' }
-];
+// Finales por fecha: equipo (o texto del placeholder del sheet) → cartel de la final.
+// F27: finales Senior del Clausura. F35: finales Copa Fin de Año (Senior y Libres).
+// En Libres F35 se listan los 4 semifinalistas de cada copa (F34), así el cartel sigue
+// cuando el sheet reemplaza "FINAL COPA DE ORO — Libres" por los equipos.
+const FINAL_ORO    = { titulo: '🥇 Final Copa de Oro',    cls: 'oro' };
+const FINAL_PLATA  = { titulo: '🥈 Final Copa de Plata',  cls: 'plata' };
+const FINAL_BRONCE = { titulo: '🥉 Final Copa de Bronce', cls: 'bronce' };
+const FINALES_POR_FECHA = {
+  27: { senior: [
+    { equipos: ['Contadores A'], ...FINAL_ORO,    titulo: '🥇 Final Oro' },
+    { equipos: ['Docentes T'],   ...FINAL_PLATA,  titulo: '🥈 Final Plata' },
+    { equipos: ['Docentes X'],   ...FINAL_BRONCE, titulo: '🥉 Final Bronce' }
+  ]},
+  35: {
+    senior: [
+      { equipos: ['Contadores A', 'Contadores Z'], ...FINAL_ORO },
+      { equipos: ['Docentes F', 'Docentes B'],     ...FINAL_PLATA },
+      { equipos: ['Salud F', 'Abogados A'],        ...FINAL_BRONCE }
+    ],
+    libres: [
+      { equipos: ['FINAL COPA DE ORO — Libres', 'Arquitectos', 'Profesores', 'Contadores A', 'Maestros'], ...FINAL_ORO },
+      { equipos: ['FINAL COPA DE PLATA — Libres', 'Psicologos', 'Abogados B', 'Salud T', 'Ingenieros S'], ...FINAL_PLATA }
+    ]
+  }
+};
 
-// Final Senior del partido (F27, cualquiera de los dos equipos), o null.
+// Final del partido (cualquiera de los dos equipos), o null.
 function finalSeniorDePartido(p, local, visitante) {
-  if (fechaNumPartido(p) !== FECHA_FINALES_SENIOR || !esPartidoSenior(p)) return null;
-  const limpiar = n => String(n || '').replace(/\s*\((S|Senior)\)\s*$/i, '').trim().toLowerCase();
+  const conf = FINALES_POR_FECHA[fechaNumPartido(p)];
+  if (!conf) return null;
+  const lista = esPartidoSenior(p) ? conf.senior : conf.libres;
+  if (!lista) return null;
+  const limpiar = n => normalizarNombreEquipo(String(n || '').replace(/\s*\((S|Senior)\)\s*$/i, '').trim());
   const eqs = [limpiar(local), limpiar(visitante)];
-  return FINALES_SENIOR.find(f => eqs.includes(f.equipo.toLowerCase())) || null;
+  return lista.find(f => f.equipos.some(e => eqs.includes(limpiar(e)))) || null;
 }
 
 // Footer de los mensajes de WhatsApp de tablas/goleadores: hasta qué fecha llega el cálculo
